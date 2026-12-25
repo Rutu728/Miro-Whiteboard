@@ -22,6 +22,7 @@ C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\MiroWhiteboard.A
 C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\MiroWhiteboard.Api.csproj.CoreCompileInputs.cache
 C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\MiroWhiteboard.Api.MvcApplicationPartsAssemblyInfo.cs
 C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\MiroWhiteboard.Api.MvcApplicationPartsAssemblyInfo.cache
+C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\MiroWhiteboard.Api.sourcelink.json
 C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\rjimswa.dswa.cache.json
 C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 C:\Miro-Whiteboard\backend\MiroWhiteboard.Api\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
