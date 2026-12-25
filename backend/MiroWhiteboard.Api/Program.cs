@@ -1,33 +1,53 @@
 
 using System.Text.Json;
 using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver;
+using MiroWhiteboard.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// CORS CONFIGURATION
+var allowedOrigins = new List<string>
+{
+    "http://localhost:5173",
+    "http://localhost:5174"
+};
+
+var frontendOrigin = builder.Configuration["Frontend:Origin"];
+
+if (!string.IsNullOrWhiteSpace(frontendOrigin))
+{
+    allowedOrigins.Add(frontendOrigin.TrimEnd('/'));
+}
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins(
-            "http://localhost:5173",
-            "http://localhost:5174"
-        )
-        .AllowAnyHeader()
-        .AllowAnyMethod();
+        policy
+            .WithOrigins(allowedOrigins.Distinct().ToArray())
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
 
+// MONGODB CLIENT CONFIGURATION
 builder.Services.AddSingleton<IMongoClient>(_ =>
 {
     var connectionString =
-        builder.Configuration["MongoDB:ConnectionString"]
-        ?? "mongodb://localhost:27017";
+        builder.Configuration["MongoDB:ConnectionString"];
+
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException(
+            "MongoDB connection string is missing. Configure MongoDB:ConnectionString."
+        );
+    }
 
     return new MongoClient(connectionString);
 });
 
+// MONGODB DATABASE
 builder.Services.AddSingleton(sp =>
 {
     var client = sp.GetRequiredService<IMongoClient>();
@@ -39,14 +59,17 @@ builder.Services.AddSingleton(sp =>
     return client.GetDatabase(databaseName);
 });
 
+// MONGODB COLLECTION
 builder.Services.AddSingleton(sp =>
 {
     var database = sp.GetRequiredService<IMongoDatabase>();
+
     return database.GetCollection<BoardDocument>("Boards");
 });
 
 var app = builder.Build();
 
+// ENABLE CORS
 app.UseCors("AllowFrontend");
 
 // HEALTH CHECK
@@ -61,7 +84,7 @@ app.MapGet("/api/board/health", () => Results.Ok(new
     status = "Healthy"
 }));
 
-// GET ALL BOARDS WITH ACTUAL OBJECTS
+// GET ALL BOARDS
 app.MapGet("/api/boards", async (
     IMongoCollection<BoardDocument> collection) =>
 {
@@ -87,12 +110,13 @@ app.MapGet("/api/boards", async (
     return Results.Ok(boards.Select(x => new
     {
         boardId = x.BoardId,
+
         name = string.IsNullOrWhiteSpace(x.Name)
             ? "Untitled Board"
             : x.Name,
+
         updatedAt = x.UpdatedAt,
 
-        // Actual notes and shapes for dashboard thumbnails
         objects = x.Objects.Select(obj =>
             BsonTypeMapper.MapToDotNetValue(obj)
         ).ToList()
@@ -152,6 +176,7 @@ app.MapGet("/api/boards/{boardId}", async (
         boardId = board.BoardId,
         name = board.Name,
         updatedAt = board.UpdatedAt,
+
         objects = board.Objects.Select(obj =>
             BsonTypeMapper.MapToDotNetValue(obj)
         ).ToList()
@@ -233,8 +258,10 @@ app.MapDelete("/api/boards/{boardId}", async (
     });
 });
 
+// RUN APPLICATION
 app.Run();
 
+// REQUEST MODELS
 public class CreateBoardRequest
 {
     public string? Name { get; set; }
@@ -243,19 +270,6 @@ public class CreateBoardRequest
 public class UpdateBoardRequest
 {
     public string? Name { get; set; }
+
     public List<JsonElement>? Objects { get; set; }
-}
-
-public class BoardDocument
-{
-    [BsonId]
-    public ObjectId Id { get; set; }
-
-    public string BoardId { get; set; } = "default";
-
-    public string Name { get; set; } = "Team Board";
-
-    public List<BsonDocument> Objects { get; set; } = new();
-
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
