@@ -10,7 +10,10 @@ var builder = WebApplication.CreateBuilder(args);
 var allowedOrigins = new List<string>
 {
     "http://localhost:5173",
-    "http://localhost:5174"
+    "http://localhost:5174",
+
+    // Deployed Frontend URL
+    "https://YOUR-FRONTEND-URL.onrender.com"
 };
 
 var frontendOrigin = builder.Configuration["Frontend:Origin"];
@@ -25,7 +28,9 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins(allowedOrigins.Distinct().ToArray())
+            .WithOrigins(allowedOrigins
+                .Distinct()
+                .ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -110,13 +115,10 @@ app.MapGet("/api/boards", async (
     return Results.Ok(boards.Select(x => new
     {
         boardId = x.BoardId,
-
         name = string.IsNullOrWhiteSpace(x.Name)
             ? "Untitled Board"
             : x.Name,
-
         updatedAt = x.UpdatedAt,
-
         objects = x.Objects.Select(obj =>
             BsonTypeMapper.MapToDotNetValue(obj)
         ).ToList()
@@ -176,7 +178,6 @@ app.MapGet("/api/boards/{boardId}", async (
         boardId = board.BoardId,
         name = board.Name,
         updatedAt = board.UpdatedAt,
-
         objects = board.Objects.Select(obj =>
             BsonTypeMapper.MapToDotNetValue(obj)
         ).ToList()

@@ -34,7 +34,7 @@ type CommentItem = {
   createdAt: string;
 };
 
-const API_URL = "http://localhost:5030/api";
+const API_URL = "https://miro-whiteboard-api.onrender.com/api";
 
 const palette = [
   "#FFE58F",

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MiroWhiteboard.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+43d2c978eae06a0aed7f39e5975d139e63594715")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9edfa16953dcd19d3166dc2872ecfb0703f8689a")]
 [assembly: System.Reflection.AssemblyProductAttribute("MiroWhiteboard.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MiroWhiteboard.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
